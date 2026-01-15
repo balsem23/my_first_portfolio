@@ -67,7 +67,9 @@ function BoundaryWatcher({
     if (dist > farRadius && !farLatched.current) {
       farLatched.current = true;
       onFar(dist);
-      setTimeout(() => { farLatched.current = false; }, cooldownMs * 2);
+      setTimeout(() => {
+        farLatched.current = false;
+      }, cooldownMs * 2);
     }
   });
 
@@ -89,18 +91,23 @@ export default function App() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const wasLockedRef = useRef(false);
   const fileButtonsRef = useRef([]);
-  const fileItems = useMemo(() => ['Be My Ear', 'Food Delivery', '3D', 'Games'], []);
 
-  const warnings = useMemo(() => ([
-    "SYSTEM BREACH: return immediately.",
-    "The dark is watching you.",
-    "You shouldn't be here...",
-    "Unknown entity detected in your path.",
-    "Signal corrupted... turn back.",
-    "They can see you now.",
-    "Memory leak... they're coming.",
-    "Return to the terminal before it's too late."
-  ]), []);
+  // ✅ Use ONLY the projects that exist now in projects.ts
+  const fileItems = useMemo(() => projects.map((p) => p.title), []);
+
+  const warnings = useMemo(
+    () => [
+      'SYSTEM BREACH: return immediately.',
+      'The dark is watching you.',
+      "You shouldn't be here...",
+      'Unknown entity detected in your path.',
+      'Signal corrupted... turn back.',
+      'They can see you now.',
+      "Memory leak... they're coming.",
+      'Return to the terminal before it\'s too late.',
+    ],
+    []
+  );
   const pickWarning = () => warnings[Math.floor(Math.random() * warnings.length)];
 
   // Show Explore overlay only when timeline is done, not locked, AND not in files menu
@@ -151,18 +158,18 @@ export default function App() {
 
     const onKey = (e) => {
       // prevent game movement while menu open
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '].includes(e.key)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
       }
       if (e.key === 'ArrowLeft') {
-        setSelectedIndex(i => Math.max(0, i - 1));
+        setSelectedIndex((i) => Math.max(0, i - 1));
       } else if (e.key === 'ArrowRight') {
-        setSelectedIndex(i => Math.min(fileItems.length - 1, i + 1));
+        setSelectedIndex((i) => Math.min(fileItems.length - 1, i + 1));
       } else if (e.key === 'ArrowUp') {
-        setSelectedIndex(i => Math.max(0, i - cols));
+        setSelectedIndex((i) => Math.max(0, i - cols));
       } else if (e.key === 'ArrowDown') {
-        setSelectedIndex(i => Math.min(fileItems.length - 1, i + cols));
+        setSelectedIndex((i) => Math.min(fileItems.length - 1, i + cols));
       } else if (e.key === 'Enter' || e.key === ' ') {
         const btn = fileButtonsRef.current[selectedIndex];
         if (btn) btn.click();
@@ -175,20 +182,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey, { capture: true });
   }, [showFiles, selectedIndex, fileItems.length]);
 
-  // Example "open" handlers — replace with your routes/links
-  const LINKS = {
-  'Be My Ear': '/be-my-ear',       // put your real URLs
-  'Food Delivery': '/food-delivery',
-  '3D': '/three-d',
-  'Games': '/games',
-};
+  // ✅ open hosted URL from projects.ts
+  const onOpenItem = (label) => {
+    const project = projects.find((p) => p.title === label);
+    const url = project?.link;
 
-const onOpenItem = (label) => {
-  const url = LINKS[label];
-  if (url) window.open(url, '_blank');
-  closeFiles();
-};
-
+    if (url) window.open(url, '_blank');
+    closeFiles();
+  };
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', zIndex: 0 }}>
@@ -196,16 +197,26 @@ const onOpenItem = (label) => {
         <div
           id="explore-overlay"
           style={{
-            position: 'absolute', inset: 0, zIndex: 999999,
-            background: 'rgba(0,0,0,0.75)', color: '#fff',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexDirection: 'column', pointerEvents: 'auto'
+            position: 'absolute',
+            inset: 0,
+            zIndex: 999999,
+            background: 'rgba(0,0,0,0.75)',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            pointerEvents: 'auto',
           }}
         >
           <div style={{ textAlign: 'center', maxWidth: 520, padding: 24 }}>
             <h1 style={{ marginBottom: 12 }}>Explore</h1>
-            <p>Move: <b>W A S D</b> / Arrows</p>
-            <p>Look: <b>Mouse</b> (click to lock)</p>
+            <p>
+              Move: <b>W A S D</b> / Arrows
+            </p>
+            <p>
+              Look: <b>Mouse</b> (click to lock)
+            </p>
             <button
               onClick={enterWorld}
               style={{ marginTop: 16, padding: '10px 18px', fontWeight: 700, border: 'none', cursor: 'pointer' }}
@@ -218,7 +229,18 @@ const onOpenItem = (label) => {
 
       {/* creepy warning flash */}
       {warnText && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 24, display: 'grid', placeItems: 'center', pointerEvents: 'none', zIndex: 9999 }}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 24,
+            display: 'grid',
+            placeItems: 'center',
+            pointerEvents: 'none',
+            zIndex: 9999,
+          }}
+        >
           <div
             style={{
               padding: '12px 18px',
@@ -230,7 +252,7 @@ const onOpenItem = (label) => {
               textShadow: '0 0 6px rgba(0,255,156,.6), 0 0 12px rgba(0,255,156,.4)',
               boxShadow: '0 0 18px rgba(0,255,156,.2)',
               filter: 'contrast(1.15)',
-              animation: 'warn-glitch 0.8s steps(2,end) infinite, warn-pop 200ms ease-out'
+              animation: 'warn-glitch 0.8s steps(2,end) infinite, warn-pop 200ms ease-out',
             }}
           >
             {warnText}
@@ -243,7 +265,9 @@ const onOpenItem = (label) => {
         <div className="fx-glitch-wrap">
           <div className="fx-glitch-cover" />
           <div className="fx-scanlines" />
-          <div className="fx-text"><span>SIGNAL LOST</span></div>
+          <div className="fx-text">
+            <span>SIGNAL LOST</span>
+          </div>
         </div>
       )}
 
@@ -287,7 +311,7 @@ const onOpenItem = (label) => {
             onTimelineEnd={() => setTimelineDone(true)}
             osRef={osRef}
             pcActionsRef={pcActionsRef}
-            onOpenProjects={openFiles}  // opens + freezes world
+            onOpenProjects={openFiles} // opens + freezes world
           />
         </Suspense>
 
@@ -305,7 +329,7 @@ const onOpenItem = (label) => {
           warnRadius={10}
           farRadius={20}
           cooldownMs={3000}
-          disabled={showFiles}        // <-- pause warnings/glitches while menu is open
+          disabled={showFiles} // <-- pause warnings/glitches while menu is open
         />
 
         {/* Freeze movement while files open by setting speed=0 */}
