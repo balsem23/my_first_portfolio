@@ -334,7 +334,8 @@ export default function App() {
 
         {/* Freeze movement while files open by setting speed=0 */}
         <MovementControls controlsRef={controlsRef} speed={showFiles ? 0 : 3.0} />
-        <Environment preset="night" />
+        <ambientLight intensity={0.6} />
+<directionalLight position={[5, 10, 5]} intensity={1} />
       </Canvas>
     </div>
   );
